@@ -1,8 +1,12 @@
+import { auth } from "../_lib/auth";
 import { getBookedDatesByCabinId, getSettings } from "../_lib/data-service";
 import DateSelector from "./DateSelector";
+import LoginMessage from "./LoginMessage";
 import ReservationForm from "./ReservationForm";
 
 async function Reservations({ cabin }) {
+  const session = await auth();
+
   const [settings, bookedDatesData] = await Promise.all([
     await getSettings(),
     getBookedDatesByCabinId(cabin.id),
@@ -16,8 +20,9 @@ async function Reservations({ cabin }) {
           cabin={cabin}
         />
       </div>
-      <div className="col-span-2">
-        <ReservationForm cabin={cabin} />
+      <div className="col-span-2 h-full">
+        {session?.user && <ReservationForm cabin={cabin} user={session.user} />}
+        {!session?.user && <LoginMessage />}
       </div>
     </div>
   );

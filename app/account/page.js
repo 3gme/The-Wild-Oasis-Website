@@ -1,12 +1,15 @@
+import { auth } from "../_lib/auth";
+
 export const metadata = {
   title: "Account",
 };
 
-function Account() {
+async function Account() {
+  const session = await auth();
+
   return (
     <div className="mt-5">
-      <h1>Welcome to the Account Page</h1>
-      <p>Manage your account settings and preferences.</p>
+      <h2>Welcome, {session.user.name.split(" ").at(0)}!</h2>
     </div>
   );
 }
