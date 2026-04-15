@@ -5,10 +5,10 @@ import { createContext, useContext, useState } from "react";
 const ReservationContext = createContext();
 
 function ReservationsProvider({ children }) {
-  const [range, setRange] = useState({ from: null, to: null });
+  const [range, setRange] = useState({ from: undefined, to: undefined });
 
   function resetRange() {
-    setRange({ from: null, to: null });
+    setRange({ from: undefined, to: undefined });
   }
 
   const value = { range, setRange, resetRange };

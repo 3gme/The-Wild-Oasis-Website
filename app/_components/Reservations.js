@@ -21,8 +21,11 @@ async function Reservations({ cabin }) {
         />
       </div>
       <div className="col-span-2 h-full">
-        {session?.user && <ReservationForm cabin={cabin} user={session.user} />}
-        {!session?.user && <LoginMessage />}
+        {session?.user ? (
+          <ReservationForm cabin={cabin} user={session.user} />
+        ) : (
+          <LoginMessage />
+        )}
       </div>
     </div>
   );

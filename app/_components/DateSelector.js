@@ -1,7 +1,12 @@
 "use client";
 
-import { isWithinInterval } from "date-fns";
-import React from "react";
+import {
+  differenceInDays,
+  isPast,
+  isSameDay,
+  isWithinInterval,
+} from "date-fns";
+import React, { useEffect } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { useReservation } from "./ReservationsContext";
@@ -18,11 +23,21 @@ function isAlreadyBooked(range, datesArr) {
 
 function DateSelector({ settings, bookedDates, cabin }) {
   const { range, setRange, resetRange } = useReservation();
-  // CHANGE
-  const regularPrice = 23;
-  const discount = 23;
-  const numNights = 23;
-  const cabinPrice = 23;
+  const { regularPrice, discount } = cabin;
+
+  const displayrange =
+    range &&
+    bookedDates?.some((date) =>
+      isWithinInterval(date, { start: range.from, end: range.to }),
+    )
+      ? undefined
+      : range;
+
+  const numNights = displayrange
+    ? differenceInDays(displayrange.to, displayrange.from) + 1
+    : undefined;
+  const cabinPrice =
+    numNights * (discount > 0 ? regularPrice - discount : regularPrice);
 
   // SETTINGS
   const { minBookingLength, maxBookingLength } = settings;
@@ -33,22 +48,26 @@ function DateSelector({ settings, bookedDates, cabin }) {
         className="pt-12 place-self-center"
         mode="range"
         onSelect={(range) => setRange(range)}
-        selected={range}
+        selected={displayrange}
         min={minBookingLength + 1}
         max={maxBookingLength}
         startMonth={new Date()}
-        hidden={{ before: new Date() }}
+        // hidden={{ before: new Date() }}
         endMonth={new Date(new Date().getFullYear() + 5, 0, 1)}
         captionLayout="dropdown"
         numberOfMonths={2}
+        disabled={(curDate) =>
+          isPast(curDate) ||
+          bookedDates.some((date) => isSameDay(curDate, date))
+        }
         classNames={{
-          day: "h-10 w-10 rounded-full",
+          day: "h-10 w-10 ",
           day_button: "h-10 w-10 rounded-md", // important for visible styling
           selected: "!bg-accent-500 !text-white",
-          range_start: "!bg-primary-900 !text-white rounded-l-full",
-          range_end: "!bg-primary-900 !text-white rounded-r-full",
-          range_middle: "!bg-primary-500 !text-primary-900",
-          today: "font-bold text-primary-800",
+          range_start: "!bg-accent-500 !text-white rounded-l-full",
+          range_end: "!bg-accent-500 !text-white rounded-r-full",
+          range_middle: "!bg-accent-500 !text-primary-900",
+          // today: "font-bold text-primary-800",
           disabled: "text-primary-300 opacity-50",
         }}
       />

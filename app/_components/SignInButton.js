@@ -1,4 +1,4 @@
-import { signInAction } from "../_lib/actoins";
+import { signInAction } from "../_lib/actions";
 
 function SignInButton() {
   return (
