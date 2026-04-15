@@ -9,6 +9,7 @@ import {
 } from "./data-service";
 import { supabase } from "./supabase";
 import { eachDayOfInterval, isSameDay } from "date-fns";
+import { redirect } from "next/dist/server/api-utils";
 
 function isValidNationalID(nationalID) {
   return /^[a-zA-Z0-9]{6,20}$/.test(nationalID);
@@ -124,6 +125,7 @@ export async function deleteReservation(bookingId) {
   }
 
   revalidatePath("/account/reservations");
+  redirect("/cabins/thankyou");
 }
 
 export async function signInAction() {
